@@ -1,0 +1,18 @@
+version: '3.8'
+
+services:
+  web:
+    build: .
+    ports:
+      - "5000:5000"
+    environment:
+      - FLASK_ENV=production
+      - SECRET_KEY=${SECRET_KEY:-change-this-in-production}
+      - STRIPE_SECRET_KEY=${STRIPE_SECRET_KEY}
+      - STRIPE_PUBLISHABLE_KEY=${STRIPE_PUBLISHABLE_KEY}
+      - STRIPE_PRODUCT_ID=${STRIPE_PRODUCT_ID:-prod_TVfeyolb3KRwBP}
+      - STRIPE_PRICE_ID=${STRIPE_PRICE_ID:-price_1SYeJ915KrVrjC43KOwudTzX}
+      - DATABASE_URL=sqlite:///saas.db
+    volumes:
+      - ./instance:/app/instance
+    restart: unless-stopped

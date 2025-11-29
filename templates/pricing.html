@@ -1,0 +1,212 @@
+{% extends "base.html" %}
+
+{% block title %}Pricing - SaaS Starter{% endblock %}
+
+{% block extra_css %}
+<style>
+    .pricing-header {
+        text-align: center;
+        margin: 3rem 0;
+    }
+
+    .pricing-header h1 {
+        font-size: 2.5rem;
+        margin-bottom: 1rem;
+        color: #333;
+    }
+
+    .pricing-header p {
+        font-size: 1.2rem;
+        color: #666;
+    }
+
+    .pricing-cards {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+        gap: 2rem;
+        max-width: 900px;
+        margin: 0 auto;
+    }
+
+    .pricing-card {
+        background: white;
+        padding: 2.5rem;
+        border-radius: 10px;
+        box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        text-align: center;
+        transition: transform 0.3s;
+        position: relative;
+    }
+
+    .pricing-card:hover {
+        transform: translateY(-10px);
+    }
+
+    .pricing-card.featured {
+        border: 3px solid #007bff;
+    }
+
+    .featured-badge {
+        position: absolute;
+        top: -15px;
+        left: 50%;
+        transform: translateX(-50%);
+        background: #007bff;
+        color: white;
+        padding: 0.5rem 1.5rem;
+        border-radius: 20px;
+        font-weight: bold;
+        font-size: 0.875rem;
+    }
+
+    .pricing-card h2 {
+        font-size: 1.75rem;
+        margin-bottom: 1rem;
+        color: #333;
+    }
+
+    .price {
+        font-size: 3rem;
+        font-weight: bold;
+        color: #007bff;
+        margin: 1rem 0;
+    }
+
+    .price-period {
+        font-size: 1rem;
+        color: #666;
+        font-weight: normal;
+    }
+
+    .features-list {
+        list-style: none;
+        margin: 2rem 0;
+        text-align: left;
+    }
+
+    .features-list li {
+        padding: 0.75rem 0;
+        border-bottom: 1px solid #e9ecef;
+        color: #333;
+    }
+
+    .features-list li:before {
+        content: "✓ ";
+        color: #28a745;
+        font-weight: bold;
+        margin-right: 0.5rem;
+    }
+
+    .features-list li:last-child {
+        border-bottom: none;
+    }
+
+    .pricing-btn {
+        width: 100%;
+        padding: 1rem;
+        font-size: 1.1rem;
+        margin-top: 1rem;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="pricing-header">
+    <h1>Simple, Transparent Pricing</h1>
+    <p>Choose the plan that's right for you</p>
+</div>
+
+<div class="pricing-cards">
+    <div class="pricing-card">
+        <h2>Free</h2>
+        <div class="price">
+            $0
+            <span class="price-period">/month</span>
+        </div>
+        <ul class="features-list">
+            <li>Basic features</li>
+            <li>Limited access</li>
+            <li>Community support</li>
+            <li>Email notifications</li>
+        </ul>
+        {% if current_user.is_authenticated %}
+            <a href="{{ url_for('dashboard') }}" class="btn btn-secondary pricing-btn">Current Plan</a>
+        {% else %}
+            <a href="{{ url_for('register') }}" class="btn btn-secondary pricing-btn">Get Started</a>
+        {% endif %}
+    </div>
+
+    <div class="pricing-card featured">
+        <span class="featured-badge">Most Popular</span>
+        <h2>Premium</h2>
+        <div class="price">
+            $29
+            <span class="price-period">/month</span>
+        </div>
+        <ul class="features-list">
+            <li>All Free features</li>
+            <li>Unlimited access</li>
+            <li>Priority support</li>
+            <li>Advanced analytics</li>
+            <li>Custom integrations</li>
+            <li>API access</li>
+        </ul>
+        {% if current_user.is_authenticated %}
+            {% if current_user.is_subscribed %}
+                <button class="btn btn-primary pricing-btn" disabled>Active Subscription</button>
+            {% else %}
+                <button id="checkout-button" class="btn btn-primary pricing-btn">Subscribe Now</button>
+            {% endif %}
+        {% else %}
+            <a href="{{ url_for('register') }}" class="btn btn-primary pricing-btn">Get Started</a>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+{% if current_user.is_authenticated and not current_user.is_subscribed %}
+<script src="https://js.stripe.com/v3/"></script>
+<script>
+    var stripe = Stripe('{{ stripe_publishable_key }}');
+    var checkoutButton = document.getElementById('checkout-button');
+
+    checkoutButton.addEventListener('click', function() {
+        checkoutButton.disabled = true;
+        checkoutButton.textContent = 'Processing...';
+
+        fetch('/create-checkout-session', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            },
+        })
+        .then(function(response) {
+            return response.json();
+        })
+        .then(function(session) {
+            if (session.error) {
+                alert('Error: ' + session.error);
+                checkoutButton.disabled = false;
+                checkoutButton.textContent = 'Subscribe Now';
+                return;
+            }
+            return stripe.redirectToCheckout({ sessionId: session.id });
+        })
+        .then(function(result) {
+            if (result && result.error) {
+                alert(result.error.message);
+                checkoutButton.disabled = false;
+                checkoutButton.textContent = 'Subscribe Now';
+            }
+        })
+        .catch(function(error) {
+            console.error('Error:', error);
+            alert('An error occurred. Please try again.');
+            checkoutButton.disabled = false;
+            checkoutButton.textContent = 'Subscribe Now';
+        });
+    });
+</script>
+{% endif %}
+{% endblock %}

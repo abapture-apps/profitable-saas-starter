@@ -1,0 +1,145 @@
+{% extends "base.html" %}
+
+{% block title %}Welcome - SaaS Starter{% endblock %}
+
+{% block extra_css %}
+<style>
+    .hero {
+        text-align: center;
+        padding: 4rem 0;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        border-radius: 10px;
+        margin: 2rem 0;
+    }
+
+    .hero h1 {
+        font-size: 3rem;
+        margin-bottom: 1rem;
+        font-weight: bold;
+    }
+
+    .hero p {
+        font-size: 1.25rem;
+        margin-bottom: 2rem;
+        opacity: 0.95;
+    }
+
+    .hero .btn {
+        font-size: 1.1rem;
+        padding: 0.75rem 2rem;
+        margin: 0 0.5rem;
+    }
+
+    .features {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+        gap: 2rem;
+        margin: 4rem 0;
+    }
+
+    .feature-card {
+        background: white;
+        padding: 2rem;
+        border-radius: 10px;
+        box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        text-align: center;
+        transition: transform 0.3s;
+    }
+
+    .feature-card:hover {
+        transform: translateY(-5px);
+    }
+
+    .feature-icon {
+        font-size: 3rem;
+        margin-bottom: 1rem;
+    }
+
+    .feature-card h3 {
+        font-size: 1.5rem;
+        margin-bottom: 1rem;
+        color: #333;
+    }
+
+    .feature-card p {
+        color: #666;
+        line-height: 1.8;
+    }
+
+    .cta-section {
+        text-align: center;
+        padding: 4rem 0;
+        background: white;
+        border-radius: 10px;
+        margin: 2rem 0;
+    }
+
+    .cta-section h2 {
+        font-size: 2.5rem;
+        margin-bottom: 1rem;
+        color: #333;
+    }
+
+    .cta-section p {
+        font-size: 1.2rem;
+        color: #666;
+        margin-bottom: 2rem;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="hero">
+    <h1>Build Your SaaS Product Faster</h1>
+    <p>A complete starter kit with authentication, payments, and deployment ready to go</p>
+    <div>
+        <a href="{{ url_for('register') }}" class="btn btn-primary">Get Started Free</a>
+        <a href="{{ url_for('pricing') }}" class="btn btn-secondary">View Pricing</a>
+    </div>
+</div>
+
+<div class="features">
+    <div class="feature-card">
+        <div class="feature-icon">🔐</div>
+        <h3>Secure Authentication</h3>
+        <p>Built-in user authentication with password hashing and session management. Get users signed up and logged in within minutes.</p>
+    </div>
+
+    <div class="feature-card">
+        <div class="feature-icon">💳</div>
+        <h3>Stripe Integration</h3>
+        <p>Seamless payment processing with Stripe Checkout. Accept subscriptions and handle webhooks automatically.</p>
+    </div>
+
+    <div class="feature-card">
+        <div class="feature-icon">🚀</div>
+        <h3>Production Ready</h3>
+        <p>Docker support and best practices included. Deploy to any cloud provider with confidence.</p>
+    </div>
+
+    <div class="feature-card">
+        <div class="feature-icon">📊</div>
+        <h3>User Dashboard</h3>
+        <p>Pre-built dashboard for users to manage their account and subscription status.</p>
+    </div>
+
+    <div class="feature-card">
+        <div class="feature-icon">⚡</div>
+        <h3>Fast & Lightweight</h3>
+        <p>Built with Flask for speed and simplicity. Easy to understand and customize for your needs.</p>
+    </div>
+
+    <div class="feature-card">
+        <div class="feature-icon">🛠️</div>
+        <h3>Easy to Customize</h3>
+        <p>Clean, well-organized code that's easy to modify and extend. Build your unique features on a solid foundation.</p>
+    </div>
+</div>
+
+<div class="cta-section">
+    <h2>Ready to Build Your SaaS?</h2>
+    <p>Join thousands of developers who are shipping faster with our starter kit</p>
+    <a href="{{ url_for('register') }}" class="btn btn-primary">Start Building Now</a>
+</div>
+{% endblock %}

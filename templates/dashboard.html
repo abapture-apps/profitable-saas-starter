@@ -1,0 +1,144 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard - SaaS Starter{% endblock %}
+
+{% block extra_css %}
+<style>
+    .dashboard-header {
+        background: white;
+        padding: 2rem;
+        border-radius: 10px;
+        margin-bottom: 2rem;
+        box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    }
+
+    .dashboard-header h1 {
+        margin-bottom: 0.5rem;
+        color: #333;
+    }
+
+    .dashboard-header p {
+        color: #666;
+    }
+
+    .dashboard-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+        gap: 2rem;
+        margin-bottom: 2rem;
+    }
+
+    .dashboard-card {
+        background: white;
+        padding: 2rem;
+        border-radius: 10px;
+        box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    }
+
+    .dashboard-card h2 {
+        margin-bottom: 1rem;
+        color: #333;
+        font-size: 1.5rem;
+    }
+
+    .status-badge {
+        display: inline-block;
+        padding: 0.5rem 1rem;
+        border-radius: 20px;
+        font-weight: 500;
+        margin: 0.5rem 0;
+    }
+
+    .status-active {
+        background-color: #d4edda;
+        color: #155724;
+    }
+
+    .status-inactive {
+        background-color: #f8d7da;
+        color: #721c24;
+    }
+
+    .info-row {
+        padding: 0.75rem 0;
+        border-bottom: 1px solid #e9ecef;
+    }
+
+    .info-row:last-child {
+        border-bottom: none;
+    }
+
+    .info-label {
+        font-weight: 500;
+        color: #666;
+        margin-bottom: 0.25rem;
+    }
+
+    .info-value {
+        color: #333;
+        font-size: 1.1rem;
+    }
+
+    .action-buttons {
+        margin-top: 1.5rem;
+    }
+
+    .action-buttons .btn {
+        margin-right: 0.5rem;
+        margin-bottom: 0.5rem;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="dashboard-header">
+    <h1>Dashboard</h1>
+    <p>Welcome back, {{ user.email }}</p>
+</div>
+
+<div class="dashboard-grid">
+    <div class="dashboard-card">
+        <h2>Account Information</h2>
+        <div class="info-row">
+            <div class="info-label">Email</div>
+            <div class="info-value">{{ user.email }}</div>
+        </div>
+        <div class="info-row">
+            <div class="info-label">Member Since</div>
+            <div class="info-value">{{ user.created_at.strftime('%B %d, %Y') }}</div>
+        </div>
+    </div>
+
+    <div class="dashboard-card">
+        <h2>Subscription Status</h2>
+        {% if user.is_subscribed %}
+            <span class="status-badge status-active">Active Subscription</span>
+            <div class="info-row">
+                <div class="info-label">Status</div>
+                <div class="info-value">{{ user.subscription_status|title }}</div>
+            </div>
+            <div class="action-buttons">
+                <form method="POST" action="{{ url_for('cancel_subscription') }}" style="display: inline;">
+                    <button type="submit" class="btn btn-danger" onclick="return confirm('Are you sure you want to cancel your subscription?')">Cancel Subscription</button>
+                </form>
+            </div>
+        {% else %}
+            <span class="status-badge status-inactive">No Active Subscription</span>
+            <p style="margin-top: 1rem; color: #666;">Upgrade to premium to unlock all features.</p>
+            <div class="action-buttons">
+                <a href="{{ url_for('pricing') }}" class="btn btn-primary">View Plans</a>
+            </div>
+        {% endif %}
+    </div>
+</div>
+
+<div class="dashboard-card">
+    <h2>Quick Actions</h2>
+    <div class="action-buttons">
+        {% if not user.is_subscribed %}
+            <a href="{{ url_for('pricing') }}" class="btn btn-primary">Subscribe Now</a>
+        {% endif %}
+        <a href="{{ url_for('logout') }}" class="btn btn-secondary">Logout</a>
+    </div>
+</div>
+{% endblock %}
